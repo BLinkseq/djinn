@@ -11,7 +11,13 @@ export default defineConfig({
   base: '/djinn',
 	integrations: [
     starlight({
-      customCss: ['./src/style/global.css'],
+      customCss: [
+        './src/style/global.css',
+        '@fontsource/opendyslexic/400.css',
+        '@fontsource/opendyslexic/400-italic.css',
+        '@fontsource/opendyslexic/700.css',
+        '@fontsource/opendyslexic/700-italic.css',
+      ],
       title: 'Djinn',
       logo: { src: '/src/assets/logo.svg', replacesTitle: true },
       favicon: '/favicon.png',
@@ -21,6 +27,30 @@ export default defineConfig({
       editLink: {
         baseUrl: 'https://github.com/blinkseq/djinn/edit/main/docs/',
       },
+      components: {
+        LanguageSelect: './src/components/FontAndLanguageSelect.astro',
+      },
+      head: [ // toggling accessbility fonts
+        {
+          tag: 'script',
+          content: `
+      try {
+        const font = localStorage.getItem('accessbility-site-font');
+        if (['atkinson', 'lexend', 'opendyslexic'].includes(font)) {
+          document.documentElement.dataset.siteFont = font;
+        }
+      } catch {}
+    `,
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'stylesheet',
+            href: 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&family=Lexend:wght@100..900&display=swap',
+          },
+        },
+      ],
+
       plugins: [
         codeblocks(),
         starlightUiTweaks({
