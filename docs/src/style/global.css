@@ -6,6 +6,12 @@
   }
 }
 
+.sl-badge {
+  border: 0;
+  font-family: var(--sl-font, system-ui, sans-serif);
+  padding-inline: 0.5rem;
+}
+
 .card {
   border: none;
   border-radius: 1.25rem; /* rounder corners, tune to taste */
