@@ -136,18 +136,20 @@ var convertFqCmd = &cobra.Command{
 		} else {
 			mapfile, _ = cmd.Flags().GetString("10x")
 		}
-		threads, _ := cmd.Flags().GetInt("threads")
+		_threads, _ := cmd.Flags().GetInt("threads")
+		threads := safethreads(_threads)
 		runtime.GOMAXPROCS(safethreads(threads))
 
 		switch strings.ToLower(args[0]) {
 		case "standard":
-			return convert.StandardizeFq(args[2:], args[1], mapfile)
+			return convert.StandardizeFq(args[2:], args[1], mapfile, threads)
 		default:
 			return convert.ConvertFq(
 				args[2:],
 				strings.ToLower(args[0]),
 				args[1],
 				mapfile,
+				threads,
 			)
 		}
 	},

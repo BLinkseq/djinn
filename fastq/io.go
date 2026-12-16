@@ -10,6 +10,8 @@ import (
 	"github.com/klauspost/pgzip"
 )
 
+var BGZFlevel int = 4
+
 type FastqWriter struct {
 	f   *os.File
 	gz  *pgzip.Writer
