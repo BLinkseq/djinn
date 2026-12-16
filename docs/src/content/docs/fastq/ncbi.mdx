@@ -30,8 +30,7 @@ are real barcodes -- either a path to your own whitelist, or the literal value `
 official 10X Genomics whitelist embedded in Djinn.
 
 
-## Usage
-```bash
+```bash title="Usage"
 ncbi file.R1.fq.gz [file.R2.fq.gz] > output.bam
 ```
 
@@ -46,8 +45,8 @@ samtools import -O BAM -T "*" -1 file.R1.fq file.R2.fq > out.bam
 
 ## Options
 
-| argument         | description                                                                |
-|:-----------------|:---------------------------------------------------------------------------|
-| `file.R*.fq.gz`  | FASTQ file or file pair <Badge text="required" variant="tip" />            |
-| `-b` `--bc-list`  | Valid barcode list, or literal `10x` for the embedded official whitelist <Badge text="required: for 10X Genomics input" variant="tip" />                   |
-| `-t` `--threads` | Threads to use (default: 2)                                      |
+| argument         | description                                                                                                                              |
+| :--------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
+| `file.R*.fq.gz`  | FASTQ file or file pair <Badge text="required" variant="tip" />                                                                          |
+| `-b` `--bc-list` | Valid barcode list, or literal `10x` for the embedded official whitelist <Badge text="required: for 10X Genomics input" variant="tip" /> |
+| `-t` `--threads` | Threads to use (default: 2)                                                                                                              |

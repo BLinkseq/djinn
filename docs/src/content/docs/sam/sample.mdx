@@ -16,14 +16,11 @@ If `d >= 1`, the downsampling is a fixed number of barcodes, whereas `d < 1` wou
 number of barcodes (e.g. `-d 0.5` retains 50% of all barcodes). Use `--invalid/-i` to include invalid barcodes
 in downsampling. Barcode must be in `BX:Z` SAM tag.
 
-## Usage
-
-```bash
-sample -d <value> [-i] INPUT > output.bam
+```bash title="Usage"
+sample [options] INPUT > output.bam
 ```
 
-Example: downsample bam file by 50% of the barcodes, ignoring invalid barcodes 
-```bash
+```bash title="Example: downsample bam file by 50% of the barcodes, ignoring invalid barcodes "
 djinn sam sample -@ 8 -d 0.5 sample1.bam > sample1.half.bam
 ```
 

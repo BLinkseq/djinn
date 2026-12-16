@@ -16,8 +16,7 @@ the `BX:Z` tag as the terminal comment in record headers.
     are encoded in a `BX:Z` tag.
 </Aside>
 
-## Usage
-```bash
+```bash title="Usage"
 mv-bx [--threads] PREFIX file.R1.fq.gz [file.R2.fq.gz]
 ```
 
@@ -26,8 +25,8 @@ djinn fq mv-bx -@ 6 echinda.sanitized echidna.R*.fq.gz
 ```
 
 ## Options
-| argument         | description                                                          |
-| :--------------- | :--------------------------------------------------------------------|
-| `PREFIX`          |  output filename prefix   <Badge text="required" variant="tip" />   |
-| `file.R*.fq.gz`   | FASTQ file or file pair <Badge text="required" variant="tip" />     |
-| `-@` `--threads`  | Threads to use (default: 2)                                         |
+| argument         | description                                                      |
+| :--------------- | :--------------------------------------------------------------- |
+| `PREFIX`         | output filename prefix   <Badge text="required" variant="tip" /> |
+| `file.R*.fq.gz`  | FASTQ file or file pair <Badge text="required" variant="tip" />  |
+| `-@` `--threads` | Threads to use (default: 2)                                      |

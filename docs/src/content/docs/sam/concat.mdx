@@ -11,25 +11,22 @@ samples will likely share barcodes by chance. A single sample that was made into
 libraries will have barcode clashing across libraries for the same reason. Therefore, concatenating needs
 to happen with barcode recoding to make sure barcodes are completely unique between all things being merged.
 
-## Usage
-```bash
-concat INPUTS...  > output.bam
+```bash title="Usage"
+concat [options] INPUTS...  > output.bam
 ```
 
-Example: single sample, multiple libraries
-```bash 
+```bash title="Example: single sample, multiple libraries"
 djinn sam concat sample1.lib1.bam sample1.lib2.bam sample1.lib3.bam > sample1.bam
 ```
 
-Example: multi-sample
-```bash
+```bash title="Example: multi-sample"
 djinn sam concat pop1_sample*.bam > pop_1.bam
 ```
 
 ## Options
-| argument          | description                                                                   |
-|:------------------|:------------------------------------------------------------------------------|
-| `INPUTS...`       | SAM/BAM files <Badge text="required" variant="tip" />                         |
-| `-S` `--sam`      | Output SAM instead of BAM                                                     |
-| `-i` `--invalid`  | Include invalid barcodes                                                      |
-| `-@` `--threads`  | Threads to use (default: 2)                                         |
+| argument         | description                                           |
+| :--------------- | :---------------------------------------------------- |
+| `INPUTS...`      | SAM/BAM files <Badge text="required" variant="tip" /> |
+| `-S` `--sam`     | Output SAM instead of BAM                             |
+| `-i` `--invalid` | Include invalid barcodes                              |
+| `-@` `--threads` | Threads to use (default: 2)                           |

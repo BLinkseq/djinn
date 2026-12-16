@@ -14,9 +14,8 @@ keep all the reads associated with `-d` number of barcodes or fraction of barcod
 - if `-d` < 1, djinn will downsample to a fraction of all barcodes
   - e.g., `-d 0.5` will downsample to 50% of all barcodes
 
-## Usage
-```bash
-sample -d <value> [-i] PREFIX file.R1.fq.gz [file.R2.fq.gz]
+```bash title="Usage"
+djinn fq sample -d <value> [-i] PREFIX file.R1.fq.gz [file.R2.fq.gz]
 ```
 
 ```bash title="Example: downsample fastq pair, including invalid barcodes"
@@ -30,9 +29,9 @@ djinn fq sample -d 0.5 -s 111 sample1.half sample1.F.fq.gz sample1.R.fq.gz
 ## Options
 | argument            | description                                                                            |
 | :------------------ | :------------------------------------------------------------------------------------- |
-| `PREFIX`            |  output filename prefix   <Badge text="required" variant="tip" />    |
-| `file.R*.fq.gz`     | FASTQ file or file pair <Badge text="required" variant="tip" />                               |
+| `PREFIX`            | output filename prefix   <Badge text="required" variant="tip" />                       |
+| `file.R*.fq.gz`     | FASTQ file or file pair <Badge text="required" variant="tip" />                        |
 | `-d` `--downsample` | number/fraction of barcodes to downsample to   <Badge text="required" variant="tip" /> |
 | `-i` `--invalid`    | include invalid barcodes in downsampling                                               |
-| `-s` `--seed`       | random seed for sampling <Badge text="optional" variant="note" />                       |
-| `-@` `--threads`  | Threads to use (default: 2)                                         |
+| `-s` `--seed`       | random seed for sampling <Badge text="optional" variant="note" />                      |
+| `-@` `--threads`    | Threads to use (default: 2)                                                            |

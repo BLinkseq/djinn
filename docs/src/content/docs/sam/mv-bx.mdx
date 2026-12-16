@@ -10,8 +10,7 @@ In the event downstream software requires that linked-read `BX:Z` barcodes need 
 an alignment record, this command moves the `BX:Z` barcode to the end of the record, keeping everything else intact.
 SAM/BAM files created by `djinn` should already have `BX:Z` as the terminal AUX field in SAM records.
 
-## Usage
-```bash
+```bash title="Usage"
 mv-bx [--threads] file.bam > file.out.bam
 ```
 
@@ -20,7 +19,7 @@ djinn sam mv-bx -@ 6 otter.bam > otter.termbx.bam
 ```
 
 ## Options
-| argument         | description                                                                                |
-| :--------------- | :----------------------------------------------------------------------------------------- |
-| `file.bam`           | SAM/BAM file <Badge text="required" variant="tip" />                          |
-| `-@` `--threads`  | Threads to use (default: 2)                                         |
+| argument         | description                                          |
+| :--------------- | :--------------------------------------------------- |
+| `file.bam`       | SAM/BAM file <Badge text="required" variant="tip" /> |
+| `-@` `--threads` | Threads to use (default: 2)                          |

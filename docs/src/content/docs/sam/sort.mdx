@@ -12,12 +12,11 @@ Sometimes you want/need linked-read data to be sorted by barcode. The barcode is
 the `BX:Z` SAM tag. If your barcodes aren't in the `BX:Z` SAM tag, use [convert](../convert) or
 [standardize](../standardize) to convert it into a compliant format.
 
-```bash usage
-sort file.bam > out.bam
+```bash title="Usage"
+sort [options] file.bam > out.bam
 ```
 
-Example: sort fastq with `pb` temporary directory
-```bash
+```bash title="Example: sort fastq with 'pb' temporary directory"
 djinn sam sort -t pb pebbles.bam > pebbles.sort.bam
 ```
 
@@ -25,5 +24,5 @@ djinn sam sort -t pb pebbles.bam > pebbles.sort.bam
 | argument            | description                                          |
 | :------------------ | :--------------------------------------------------- |
 | `file.bam`          | SAM/BAM file <Badge text="required" variant="tip" /> |
-| `-@` `--threads`    | Threads to use (default: 2)                |
+| `-@` `--threads`    | Threads to use (default: 2)                          |
 | `-t` `--tmp-prefix` | Folder for temporary files                           |

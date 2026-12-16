@@ -12,27 +12,24 @@ to isolate records with meaningful linked-read information. If you want to keep 
 file (or files) of unlinked/singleton records, use the `--unlinked` flag. Barcodes are counted
 per read-pair or unpair read.
 
+```bash title="Usage"
+rm-unlinked [--unlinked] PREFIX file.R1.fq.gz [file.R2.fq.gz]
+```
 Format is auto-detected from the first 100 records for haplotagging, TELLseq, and stLFR. 10X data
 cannot be auto-detected this way (its barcode is just the first 16 bases of R1, with nothing marking
 it as a barcode), so filtering 10X data requires `--bc-list`: either a path to your own whitelist,
 or the literal value `10x` to use the official 10X Genomics whitelist embedded in Djinn.
-
-## Usage
-
-```bash
-rm-unlinked [--unlinked] PREFIX file.R1.fq.gz [file.R2.fq.gz]
-```
 
 ```bash title="Example: remove unlinked barcodes and retain them in a separate file"
 djinn fq rm-unlinked --unlinked hyena.clean hyena.R*.fq.gz
 ```
 
 ## Options
-| argument            | description                                                                        |
-| :------------------ | :--------------------------------------------------------------------------------- |
-| `PREFIX`          |  output filename prefix   <Badge text="required" variant="tip" />    |
-| `file.R*.fq.gz`             | FASTQ file or file pair <Badge text="required" variant="tip" />                               |
-| `--bc-count`   | write valid barcode counts to `PREFIX.count` <Badge text="optional" variant="note" />    |
-| `-u` `--unlinked`   | write valid singleton records to `PREFIX.unlinked`                                |
+| argument          | description                                                                                                                              |
+| :---------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
+| `PREFIX`          | output filename prefix   <Badge text="required" variant="tip" />                                                                         |
+| `file.R*.fq.gz`   | FASTQ file or file pair <Badge text="required" variant="tip" />                                                                          |
+| `--bc-count`      | write valid barcode counts to `PREFIX.count` <Badge text="optional" variant="note" />                                                    |
+| `-u` `--unlinked` | write valid singleton records to `PREFIX.unlinked`                                                                                       |
 | `-b` `--bc-list`  | Valid barcode list, or literal `10x` for the embedded official whitelist <Badge text="required: for 10X Genomics input" variant="tip" /> |
-| `-@` `--threads`  | Threads to use (default: 2)                                         |
+| `-@` `--threads`  | Threads to use (default: 2)                                                                                                              |

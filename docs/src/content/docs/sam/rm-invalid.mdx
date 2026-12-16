@@ -10,13 +10,11 @@ You may be interested in retaining only "useful" linked reads, that is, reads wi
 Using `rm-invalid` will remove alignment records invalid barcodes. If you want to keep a separate
 file of records with invalid barcodes, you can specify a file name after `--invalid`.
 
-## Usage
-```bash
-rm-invalid [--invalid] INPUT > output.bam
+```bash title="Usage"
+rm-invalid [options] INPUT > output.bam
 ```
 
-Example: remove invalid barcodes and retain them in a separate file
-```bash 
+```bash title="Example: remove invalid barcodes and retain them in a separate file" 
 djinn sam rm-invalid --invalid echidna.inv.bam echidna.bam > echidna.valid.bam
 ```
 
@@ -26,4 +24,4 @@ djinn sam rm-invalid --invalid echidna.inv.bam echidna.bam > echidna.valid.bam
 | `INPUT`          | SAM/BAM file <Badge text="required" variant="tip" />                                       |
 | `-i` `--invalid` | output records with invalid barcodes to this file  <Badge text="optional" variant="tip" /> |
 | `-S` `--sam`     | Output SAM instead of BAM                                                                  |
-| `-@` `--threads` | Threads to use (default: 2)                                                      |
+| `-@` `--threads` | Threads to use (default: 2)                                                                |

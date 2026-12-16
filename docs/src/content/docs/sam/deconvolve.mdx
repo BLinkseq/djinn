@@ -1,0 +1,43 @@
+---
+title: Distinguish molecules that share a barcode
+sidebar:
+  order: 4
+  label: deconvolve
+---
+import { Aside, Badge } from '@astrojs/starlight/components';
+
+To our knowledge, all linked-read sequencing chemistries occassionally have multiple unrelated molecules that
+happen to share the same barcode. Many pieces of software usually account for this with a "distance" option, where
+reads with the same barcode that align too far from each other (the specified `distance`) are likely unrelated to each
+other and therefore need their barcodes disambiguated. This is the process of deconvolution in linked-read sequencing.
+
+When the reads/fragments of a barcode are deconvoluted into multiple molecules, their barcodes get a hyphenated suffix
+to distinguish them from other each other. For example, if several reads have the barcode `1_2_3` and were deconvoluted
+into three molecules, the barcodes would become `1_2_3`, `1_2_3-1`, and `1_2_3-2`.
+
+```bash title="Usage"
+deconvolve [options] curratum.bam > curratum.deconv.bam
+```
+
+```bash title="Example"
+djinn sam deconvolve -d 50000 -@ 4 curratum.bam > curratum.deconv.bam
+```
+
+## Options
+| argument                    | description                                                                          |
+| :-------------------------- | :----------------------------------------------------------------------------------- |
+| `INPUT`                     | SAM/BAM file <Badge text="required" variant="tip" />                                 |
+| `-d` `--distance-threshold` | distance (bp) that splits a barcode's reads into separate molecules (default: 50000) |
+| `-S` `--sam`                | Output SAM instead of BAM                                                            |
+| `-@` `--threads`            | Threads to use (default: 2)                                                          |
+
+<Aside variant="tip" title="Not usually necessary">
+Many downstream linked-read software already has a tunable parameter for alignment distance for this very reason,
+so you may very well not need to do this manually.
+</Aside>
+
+
+## Setting the distance
+The quality of your input DNA should be the sole characteristic governing the value you set for `-d`. Molecule length
+can only be as long as your input DNA. So, if your DNA does not exceed 30kbp (or averages that much), then `-d` should
+be set to about 30kbp too (i.e., `-d 30000`). 

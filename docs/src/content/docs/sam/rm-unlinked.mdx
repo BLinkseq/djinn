@@ -12,14 +12,11 @@ to isolate records with meaningful linked-read information. If you want to keep 
 file of unlinked/singleton records, you can specify a file name after `--singletons`. Barcodes are counted
 per read-pair or unpair read.
 
-## Usage
-
-```bash
-rm-unlinked [--singletons] file.bam > output.bam
+```bash title="Usage"
+rm-unlinked [options] file.bam > output.bam
 ```
 
-Example: remove unlinked barcodes and retain them in a separate file
-```bash 
+```bash title="Example: remove unlinked barcodes and retain them in a separate file"
 djinn sam rm-unlinked --singletons hyena.singles.bam hyena.bam > hyena.filter.bam
 ```
 

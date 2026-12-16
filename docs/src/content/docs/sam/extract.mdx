@@ -8,19 +8,17 @@ import { Badge } from '@astrojs/starlight/components';
 
 To get a list of all the unique barcodes in your data, use `extract`. Writes to `stdout`.
 
-## Usage
-```bash
-extract file.bam > out.bc
+```bash title="Usage"
+extract [options] file.bam > out.bc
 ```
 
-Example
-```bash
+```bash title="Example"
 djinn sam extract sample1.bam > sample1.bc
 ```
 
 ## Options
-| argument          | description                                                                   |
-|:------------------|:------------------------------------------------------------------------------|
-| `file.bam`           | SAM/BAM file <Badge text="required" variant="tip" />                          |
-| `-i` `--invalid`  | Include invalid barcodes                                                      |
-| `-@` `--threads`  | Threads to use (default: 2)                                         |
+| argument         | description                                          |
+| :--------------- | :--------------------------------------------------- |
+| `file.bam`       | SAM/BAM file <Badge text="required" variant="tip" /> |
+| `-i` `--invalid` | Include invalid barcodes                             |
+| `-@` `--threads` | Threads to use (default: 2)                          |

@@ -18,31 +18,27 @@ embedded in Djinn. Converting **to** 10X draws new barcodes from that same embed
 needs no `--bc-list` at all.
 In all cases, a file will be created with the barcode conversion map.
 
-## Usage
-Accepts one unpaired FASTQ file or two paired FASTQ files (R1 and R2, can be gzipped),
-with barcodes specified in BX:Z SAM tag. Writes prefix.R1.fq.gz (and prefix.R2.fq.gz if paired).
-The first positional argument outFormat specifies the target data format (standard, haplotagging,
-tellseq, stlfr, 10x). Specifying 10X output will draw barcodes from the official 10X Genomics barcode whitelist.
 
-```bash
+```bash title="Usage"
 convert [options] TARGET PREFIX file.R1.fq.gz [file.R2.fq.gz]
 ```
+Accepts one unpaired FASTQ file or two paired FASTQ files (R1 and R2, can be gzipped),
+with barcodes specified in BX:Z SAM tag. Writes `prefix.R1.fq.gz` (and `prefix.R2.fq.gz` if paired).
+The first positional argument `TARGET` specifies the target data format (standard, haplotagging,
+tellseq, stlfr, 10x). Specifying `10X` output will draw barcodes from the official 10X Genomics barcode whitelist.
 
 ```bash title="Example"
 djinn fq convert 10x gcurratum_as10X gcurratum.R1.fq.gz gcurratum.R2.fq.gz
 ```
 
-
-
-
 ## Options
-| argument         | description                                                                                |
-| :--------------- | :----------------------------------------------------------------------------------------- |
-| `PREFIX`         |  output filename prefix   <Badge text="required" variant="tip" />    |
-| `TARGET`         | output barcode and FASTQ style: `10x`, `haplotagging`, `tellseq`, `stlfr`, `standard` |
-| `file.R*.fq.gz`  | FASTQ file or file pair <Badge text="required" variant="tip" />                                       |
-| `-b` `--bc-list`  | Valid barcode list (or literal `10x` for the embedded whitelist) <Badge text="required: for 10X Genomics input" variant="tip" />   |
-| `-@` `--threads`  | Threads to use (default: 2)                                         |
+| argument         | description                                                                                                                      |
+| :--------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| `PREFIX`         | output filename prefix   <Badge text="required" variant="tip" />                                                                 |
+| `TARGET`         | output barcode and FASTQ style: `10x`, `haplotagging`, `tellseq`, `stlfr`, `standard`                                            |
+| `file.R*.fq.gz`  | FASTQ file or file pair <Badge text="required" variant="tip" />                                                                  |
+| `-b` `--bc-list` | Valid barcode list (or literal `10x` for the embedded whitelist) <Badge text="required: for 10X Genomics input" variant="tip" /> |
+| `-@` `--threads` | Threads to use (default: 2)                                                                                                      |
 
 
 <details>
@@ -57,10 +53,10 @@ ATGTTTGCCGTAGTTT
 
 ## Conversion targets
 
-| `TARGET` | barcode format                                   | example      |
-| :---------------------------- | :----------------------------------------------- | :------------------------------- |
-| `10x`                         | the first N base pairs of R1 |                                  |
-| `haplotagging`                | a `BX:Z:ACBD` SAM tag in the sequence header     | `@SEQID BX:Z:A01C93B56D11`       |
-| `standard`                    | `BX:Z` and `VX:i` SAM tags in the sequence header     | `@SEQID BX:Z:TGGTAGA VX:i:1` |
-| `stlfr`                       | `#1_2_3` format appended to the sequence ID      | `@SEQID#1_2_3`                   |
-| `tellseq`                     | `:ATCG` format appended to the sequence ID       | `@SEQID:GGCAAATATCGAGAAGTC`      |
+| `TARGET`       | barcode format                                    | example                      |
+| :------------- | :------------------------------------------------ | :--------------------------- |
+| `10x`          | the first N base pairs of R1                      |                              |
+| `haplotagging` | a `BX:Z:ACBD` SAM tag in the sequence header      | `@SEQID BX:Z:A01C93B56D11`   |
+| `standard`     | `BX:Z` and `VX:i` SAM tags in the sequence header | `@SEQID BX:Z:TGGTAGA VX:i:1` |
+| `stlfr`        | `#1_2_3` format appended to the sequence ID       | `@SEQID#1_2_3`               |
+| `tellseq`      | `:ATCG` format appended to the sequence ID        | `@SEQID:GGCAAATATCGAGAAGTC`  |
