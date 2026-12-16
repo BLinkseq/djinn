@@ -7,17 +7,8 @@ sidebar:
 
 import { Badge } from '@astrojs/starlight/components';
 
-
 If you need to convert between the linked-read technologies' distinct FASTQ formats and their
-barcoding systems, use `convert`. It auto-detects the input format as one of haplotagging, TELLseq, or stLFR
-by inspecting the first 100 records. 10X cannot be auto-detected this way (its barcode is just the
-first 16 bases of the R1 sequence, with nothing marking it as a barcode), so converting **from** 10X
-requires `--bc-list` to tell Djinn which 16-base sequences are real barcodes: either a path to your
-own whitelist file, or the literal value `10x` to use the official 10X Genomics barcode whitelist
-embedded in Djinn. Converting **to** 10X draws new barcodes from that same embedded whitelist and
-needs no `--bc-list` at all.
-In all cases, a file will be created with the barcode conversion map.
-
+barcoding systems, use `convert`. 
 
 ```bash title="Usage"
 convert [options] TARGET PREFIX file.R1.fq.gz [file.R2.fq.gz]
@@ -26,6 +17,15 @@ Accepts one unpaired FASTQ file or two paired FASTQ files (R1 and R2, can be gzi
 with barcodes specified in BX:Z SAM tag. Writes `prefix.R1.fq.gz` (and `prefix.R2.fq.gz` if paired).
 The first positional argument `TARGET` specifies the target data format (standard, haplotagging,
 tellseq, stlfr, 10x). Specifying `10X` output will draw barcodes from the official 10X Genomics barcode whitelist.
+
+It auto-detects the input format as one of haplotagging, TELLseq, or stLFR
+by inspecting the first 100 records. 10X cannot be auto-detected this way (its barcode is just the
+first 16 bases of the R1 sequence, with nothing marking it as a barcode), so converting **from** 10X
+requires `--bc-list` to tell Djinn which 16-base sequences are real barcodes: either a path to your
+own whitelist file, or the literal value `10x` to use the official 10X Genomics barcode whitelist
+embedded in Djinn. Converting **to** 10X draws new barcodes from that same embedded whitelist and
+needs no `--bc-list` at all.
+In all cases, a file will be created with the barcode conversion map.
 
 ```bash title="Example"
 djinn fq convert 10x gcurratum_as10X gcurratum.R1.fq.gz gcurratum.R2.fq.gz
