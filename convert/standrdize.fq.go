@@ -3,19 +3,19 @@ package convert
 import (
 	"fmt"
 	"io"
+	"runtime"
 	"slices"
 	"strconv"
 
 	"github.com/blinkseq/djinn/barcodes"
 	"github.com/blinkseq/djinn/fastq"
-	"github.com/blinkseq/djinn/xam"
 
 	"github.com/shenwei356/bio/seq"
 	"github.com/shenwei356/bio/seqio/fastx"
 	"github.com/shenwei356/xopen"
 )
 
-func StandardizeFq(fqs []string, prefix, bcmap string, threads int) error {
+func StandardizeFq(fqs []string, prefix, bcmap string) error {
 	// ── init inventory and generator ──────────────────────────────────────────
 	var err error
 	var fmtType string
@@ -30,7 +30,7 @@ func StandardizeFq(fqs []string, prefix, bcmap string, threads int) error {
 			return fmt.Errorf("unable to determine linked-read technology from first 100 records in %s. If this is 10X data, a barcode file must be provided to identify inline barcodes.", fqs[0])
 		} else {
 			// SWAP TO THE 10X CONVERTER and return
-			return StandardizeFrom10X(fqs, prefix, bcmap, threads)
+			return StandardizeFrom10X(fqs, prefix, bcmap)
 		}
 	}
 
@@ -49,7 +49,7 @@ func StandardizeFq(fqs []string, prefix, bcmap string, threads int) error {
 	}
 
 	// ── open reader ───────────────────────────────────────────────────────────
-	_, writeThread := xam.IoThreads(threads)
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
 	for idx, i := range fqs { // iterate over files
 		// ---- FQ reader -------------------------
 		fqReader, err := fastx.NewReader(seq.DNA, i, "")
@@ -95,9 +95,9 @@ func StandardizeFq(fqs []string, prefix, bcmap string, threads int) error {
 // [R1, R2] pair -- 10X's barcode lives solely in R1, so R2 (when
 // present) only ever needs that barcode propagated onto it by matching
 // read ID, never re-derived itself.
-func StandardizeFrom10X(fqs []string, prefix, bcmap string, threads int) error {
+func StandardizeFrom10X(fqs []string, prefix, bcmap string) error {
 	invalid := barcodes.NewTenX().GetInvalid()
-	_, writeThread := xam.IoThreads(threads)
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
 
 	bclist, err := barcodes.LoadTenXFromFile(bcmap)
 	if err != nil {

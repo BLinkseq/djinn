@@ -142,14 +142,13 @@ var convertFqCmd = &cobra.Command{
 
 		switch strings.ToLower(args[0]) {
 		case "standard":
-			return convert.StandardizeFq(args[2:], args[1], mapfile, threads)
+			return convert.StandardizeFq(args[2:], args[1], mapfile)
 		default:
 			return convert.ConvertFq(
 				args[2:],
 				strings.ToLower(args[0]),
 				args[1],
 				mapfile,
-				threads,
 			)
 		}
 	},

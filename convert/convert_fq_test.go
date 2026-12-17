@@ -83,7 +83,7 @@ func TestConvertFrom10X_SingleFile(t *testing.T) {
 	wl := writeTenXWhitelist(t, dir, tenXBC)
 	prefix := filepath.Join(dir, "out")
 
-	if err := ConvertFrom10X([]string{r1}, "haplotagging", prefix, wl, 2); err != nil {
+	if err := ConvertFrom10X([]string{r1}, "haplotagging", prefix, wl); err != nil {
 		t.Fatalf("ConvertFrom10X: %v", err)
 	}
 
@@ -113,7 +113,7 @@ func TestConvertFrom10X_PairedFiles(t *testing.T) {
 	wl := writeTenXWhitelist(t, dir, tenXBC)
 	prefix := filepath.Join(dir, "out")
 
-	if err := ConvertFrom10X([]string{r1, r2}, "haplotagging", prefix, wl, 2); err != nil {
+	if err := ConvertFrom10X([]string{r1, r2}, "haplotagging", prefix, wl); err != nil {
 		t.Fatalf("ConvertFrom10X: %v", err)
 	}
 
@@ -138,7 +138,7 @@ func TestConvertFrom10X_MismatchedMateIDsIsError(t *testing.T) {
 	wl := writeTenXWhitelist(t, dir, tenXBC)
 	prefix := filepath.Join(dir, "out")
 
-	if err := ConvertFrom10X([]string{r1, r2}, "haplotagging", prefix, wl, 2); err == nil {
+	if err := ConvertFrom10X([]string{r1, r2}, "haplotagging", prefix, wl); err == nil {
 		t.Fatal("expected an error for mismatched mate IDs, got nil")
 	}
 }
@@ -153,7 +153,7 @@ func TestStandardizeFrom10X_SingleFile(t *testing.T) {
 	wl := writeTenXWhitelist(t, dir, tenXBC)
 	prefix := filepath.Join(dir, "out")
 
-	if err := StandardizeFrom10X([]string{r1}, prefix, wl, 2); err != nil {
+	if err := StandardizeFrom10X([]string{r1}, prefix, wl); err != nil {
 		t.Fatalf("StandardizeFrom10X: %v", err)
 	}
 
@@ -179,7 +179,7 @@ func TestStandardizeFrom10X_PairedFiles(t *testing.T) {
 	wl := writeTenXWhitelist(t, dir, tenXBC)
 	prefix := filepath.Join(dir, "out")
 
-	if err := StandardizeFrom10X([]string{r1, r2}, prefix, wl, 2); err != nil {
+	if err := StandardizeFrom10X([]string{r1, r2}, prefix, wl); err != nil {
 		t.Fatalf("StandardizeFrom10X: %v", err)
 	}
 

@@ -5,19 +5,19 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime"
 	"slices"
 	"strconv"
 
 	"github.com/blinkseq/djinn/barcodes"
 	"github.com/blinkseq/djinn/fastq"
-	"github.com/blinkseq/djinn/xam"
 
 	"github.com/shenwei356/bio/seq"
 	"github.com/shenwei356/bio/seqio/fastx"
 	"github.com/shenwei356/xopen"
 )
 
-func ConvertFq(fqs []string, convTo, prefix, bcmap string, threads int) error {
+func ConvertFq(fqs []string, convTo, prefix, bcmap string) error {
 	// ── init inventory and generator ──────────────────────────────────────────
 	var err error
 	var bcs barcodes.Generator
@@ -27,7 +27,7 @@ func ConvertFq(fqs []string, convTo, prefix, bcmap string, threads int) error {
 
 	// --- assess the data type and get the parser -----------------------------
 	if bcmap != "" {
-		return ConvertFrom10X(fqs, convTo, prefix, bcmap, threads)
+		return ConvertFrom10X(fqs, convTo, prefix, bcmap)
 	} else {
 		coreParser, fmtType, err = fastq.CoreFqParser(fqs[0])
 		if err != nil {
@@ -67,7 +67,7 @@ func ConvertFq(fqs []string, convTo, prefix, bcmap string, threads int) error {
 	bcBuf := make([]byte, bcs.MaxLen()) // generated-barcode buffer
 
 	// ── open reader ───────────────────────────────────────────────────────────
-	_, writeThread := xam.IoThreads(threads)
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
 
 	for idx, i := range fqs { // iterate over files
 		// ---- FQ reader -------------------------
@@ -129,7 +129,7 @@ func ConvertFq(fqs []string, convTo, prefix, bcmap string, threads int) error {
 // single R1-only file or an [R1, R2] pair -- 10X's barcode lives solely
 // in R1, so R2 (when present) only ever needs that barcode propagated
 // onto it by matching read ID, never re-derived itself.
-func ConvertFrom10X(fqs []string, convTo, prefix, bcmap string, threads int) error {
+func ConvertFrom10X(fqs []string, convTo, prefix, bcmap string) error {
 	// ── init inventory and generator ──────────────────────────────────────────
 	var bcs barcodes.Generator
 	var converter func(*fastq.CoreFq, *bufio.Writer)
@@ -182,7 +182,7 @@ func ConvertFrom10X(fqs []string, convTo, prefix, bcmap string, threads int) err
 		return nil
 	}
 
-	_, writeThread := xam.IoThreads(threads)
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
 
 	R1Reader, err := fastx.NewReader(seq.DNA, fqs[0], "")
 	if err != nil {
