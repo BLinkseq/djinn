@@ -7,6 +7,7 @@ import (
 	"math"
 	"math/rand"
 	"os"
+	"runtime"
 	"slices"
 	"strconv"
 	"time"
@@ -15,7 +16,6 @@ import (
 
 	"github.com/shenwei356/bio/seq"
 	"github.com/shenwei356/bio/seqio/fastx"
-	"github.com/shenwei356/xopen"
 )
 
 func SampleFq(fqs []string, prefix string, downsample float64, seed int, keepInvalid bool) error {
@@ -30,6 +30,8 @@ func SampleFq(fqs []string, prefix string, downsample float64, seed int, keepInv
 	if coreParser == nil {
 		return fmt.Errorf("unable to determine linked-read technology from first 100 records in %s", fqs[0])
 	}
+
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
 
 	for _, fq := range fqs {
 		fqReader, err := fastx.NewReader(seq.DNA, fq, "")
@@ -118,7 +120,7 @@ func SampleFq(fqs []string, prefix string, downsample float64, seed int, keepInv
 		}
 
 		// ---- FQ writer -------------------------
-		outfq, err := xopen.Wopen(prefix + ".R" + strconv.Itoa(idx+1) + ".fq.gz")
+		outfq, err := fastq.OpenFqBgzfWriter(prefix+".R"+strconv.Itoa(idx+1)+".fq.gz", writeThread)
 		if err != nil {
 			return err
 		}
@@ -143,7 +145,9 @@ func SampleFq(fqs []string, prefix string, downsample float64, seed int, keepInv
 			}
 		}
 		fqReader.Close()
-		outfq.Close()
+		if err := outfq.Close(); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -156,6 +160,7 @@ func SampleFq10x(fqs []string, prefix string, bcMap string, downsample float64, 
 	if err != nil {
 		return err
 	}
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
 
 	// ----- Get barcodes from the R1 records ----------------
 	fqReader, err := fastx.NewReader(seq.DNA, fqs[0], "")
@@ -246,7 +251,7 @@ func SampleFq10x(fqs []string, prefix string, bcMap string, downsample float64, 
 	}
 	defer R1Reader.Close()
 
-	R1Writer, err := xopen.Wopen(prefix + ".R1.fq.gz")
+	R1Writer, err := fastq.OpenFqBgzfWriter(prefix+".R1.fq.gz", writeThread)
 	if err != nil {
 		return err
 	}
@@ -280,7 +285,7 @@ func SampleFq10x(fqs []string, prefix string, bcMap string, downsample float64, 
 	}
 	defer R2Reader.Close()
 
-	R2Writer, err := xopen.Wopen(prefix + ".R2.fq.gz")
+	R2Writer, err := fastq.OpenFqBgzfWriter(prefix+".R2.fq.gz", writeThread)
 	if err != nil {
 		return err
 	}

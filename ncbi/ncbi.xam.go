@@ -2,6 +2,8 @@ package ncbi
 
 import (
 	"fmt"
+	"runtime"
+
 	"github.com/blinkseq/djinn/fastq"
 	"github.com/blinkseq/djinn/xam"
 
@@ -11,11 +13,10 @@ import (
 func NcbiXam(infile, prefix string, threads int) error {
 	r1Path := prefix + ".R1.fq.gz"
 	r2Path := prefix + ".R2.fq.gz"
-
-	readThread, writeThread := xam.IoThreads(threads)
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
 
 	// ── open reader ───────────────────────────────────────────────────────────
-	recChan, br := xam.NewXamReaderChan(infile, xam.ChanCap, xam.IoBuf, readThread)
+	recChan, br := xam.NewXamReaderChan(infile, xam.ChanCap, xam.IoBuf, 1)
 	defer br.Close()
 
 	// ── FASTQ writers ──────────────────────────────────────────────

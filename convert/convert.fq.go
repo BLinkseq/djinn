@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime"
 	"slices"
 	"strconv"
 
@@ -13,7 +14,6 @@ import (
 
 	"github.com/shenwei356/bio/seq"
 	"github.com/shenwei356/bio/seqio/fastx"
-	"github.com/shenwei356/xopen"
 )
 
 func ConvertFq(fqs []string, convTo, prefix, bcmap string) error {
@@ -66,6 +66,8 @@ func ConvertFq(fqs []string, convTo, prefix, bcmap string) error {
 	bcBuf := make([]byte, bcs.MaxLen()) // generated-barcode buffer
 
 	// ── open reader ───────────────────────────────────────────────────────────
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
+
 	for idx, i := range fqs { // iterate over files
 		// ---- FQ reader -------------------------
 		fqReader, err := fastx.NewReader(seq.DNA, i, "")
@@ -74,11 +76,10 @@ func ConvertFq(fqs []string, convTo, prefix, bcmap string) error {
 		}
 
 		// ---- FQ writer -------------------------
-		outfq, err := xopen.Wopen(prefix + ".R" + strconv.Itoa(idx+1) + ".fq.gz")
+		outfq, err := fastq.OpenFqBgzfWriter(prefix+".R"+strconv.Itoa(idx+1)+".fq.gz", writeThread)
 		if err != nil {
 			return err
 		}
-
 		// iterate through records
 		for {
 			_rec, err := fqReader.Read()
@@ -178,13 +179,15 @@ func ConvertFrom10X(fqs []string, convTo, prefix, bcmap string) error {
 		return nil
 	}
 
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
+
 	R1Reader, err := fastx.NewReader(seq.DNA, fqs[0], "")
 	if err != nil {
 		return fmt.Errorf("opening %s: %w", fqs[0], err)
 	}
 	defer R1Reader.Close()
 
-	R1Writer, err := xopen.Wopen(prefix + ".R1.fq.gz")
+	R1Writer, err := fastq.OpenFqBgzfWriter(prefix+".R1.fq.gz", writeThread)
 	if err != nil {
 		return err
 	}
@@ -215,7 +218,8 @@ func ConvertFrom10X(fqs []string, convTo, prefix, bcmap string) error {
 	}
 	defer R2Reader.Close()
 
-	R2Writer, err := xopen.Wopen(prefix + ".R2.fq.gz")
+	R2Writer, err := fastq.OpenFqBgzfWriter(prefix+".R2.fq.gz", writeThread)
+
 	if err != nil {
 		return err
 	}

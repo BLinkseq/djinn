@@ -6,6 +6,7 @@ import (
 	"io"
 	"maps"
 	"os"
+	"runtime"
 	"slices"
 	"strconv"
 
@@ -121,6 +122,7 @@ func getFqCount10X(fqs []string, bclist map[string]struct{}) (map[string]int, er
 // barcode is "linked" if its R1 sequence-prefix matches the whitelist on 2
 // or more reads, same threshold as every other format.
 func RemoveUnlinked10XFQ(fqs []string, prefix string, keepSingle, barcodecount bool, bcmap string) error {
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
 	bclist, err := fastq.Load10X(bcmap)
 	if err != nil {
 		return err
@@ -152,7 +154,7 @@ func RemoveUnlinked10XFQ(fqs []string, prefix string, keepSingle, barcodecount b
 	}
 	defer R1Reader.Close()
 
-	R1Writer, err := xopen.Wopen(prefix + ".R1.fq.gz")
+	R1Writer, err := fastq.OpenFqBgzfWriter(prefix+".R1.fq.gz", writeThread)
 	if err != nil {
 		return err
 	}
@@ -160,7 +162,7 @@ func RemoveUnlinked10XFQ(fqs []string, prefix string, keepSingle, barcodecount b
 
 	var R1WriterSingle *xopen.Writer
 	if keepSingle {
-		R1WriterSingle, err = xopen.Wopen(prefix + ".unlinked.R1.fq.gz")
+		R1WriterSingle, err = fastq.OpenFqBgzfWriter(prefix+".unlinked.R1.fq.gz", writeThread)
 		if err != nil {
 			return err
 		}
@@ -201,7 +203,7 @@ func RemoveUnlinked10XFQ(fqs []string, prefix string, keepSingle, barcodecount b
 	}
 	defer R2Reader.Close()
 
-	R2Writer, err := xopen.Wopen(prefix + ".R2.fq.gz")
+	R2Writer, err := fastq.OpenFqBgzfWriter(prefix+".R2.fq.gz", writeThread)
 	if err != nil {
 		return err
 	}
@@ -209,7 +211,7 @@ func RemoveUnlinked10XFQ(fqs []string, prefix string, keepSingle, barcodecount b
 
 	var R2WriterSingle *xopen.Writer
 	if keepSingle {
-		R2WriterSingle, err = xopen.Wopen(prefix + ".unlinked.R2.fq.gz")
+		R2WriterSingle, err = fastq.OpenFqBgzfWriter(prefix+".unlinked.R2.fq.gz", writeThread)
 		if err != nil {
 			return err
 		}
@@ -262,6 +264,8 @@ Loop:
 }
 
 func RemoveUnlinkedFQ(fqs []string, prefix string, keepSingle, barcodecount bool) error {
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
+
 	// guard against draining stdin when getting barcode counts
 	bcCounts, err := getFqCount(fqs)
 	if err != nil {
@@ -313,14 +317,14 @@ func RemoveUnlinkedFQ(fqs []string, prefix string, keepSingle, barcodecount bool
 		}
 
 		// ---- FQ writer -------------------------
-		outfq, err := xopen.Wopen(prefix + ".R" + strconv.Itoa(idx+1) + ".fq.gz")
+		outfq, err := fastq.OpenFqBgzfWriter(prefix+".R"+strconv.Itoa(idx+1)+".fq.gz", writeThread)
 		if err != nil {
 			return err
 		}
 
 		var outfqSingle *xopen.Writer
 		if keepSingle {
-			outfqSingle, err = xopen.Wopen(prefix + ".unlinked.R" + strconv.Itoa(idx+1) + ".fq.gz")
+			outfqSingle, err = fastq.OpenFqBgzfWriter(prefix+".unlinked.R"+strconv.Itoa(idx+1)+".fq.gz", writeThread)
 			if err != nil {
 				return err
 			}
@@ -346,9 +350,16 @@ func RemoveUnlinkedFQ(fqs []string, prefix string, keepSingle, barcodecount bool
 			}
 		}
 		fqReader.Close()
-		outfq.Close()
+		oerr := outfq.Close()
+		var serr error
 		if keepSingle {
-			outfqSingle.Close()
+			serr = outfqSingle.Close()
+		}
+		if oerr != nil {
+			return oerr
+		}
+		if serr != nil {
+			return serr
 		}
 	}
 

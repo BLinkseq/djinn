@@ -2,15 +2,16 @@ package convert
 
 import (
 	"fmt"
-	"github.com/blinkseq/djinn/barcodes"
-	"github.com/blinkseq/djinn/fastq"
 	"io"
+	"runtime"
 	"slices"
 	"strconv"
 
+	"github.com/blinkseq/djinn/barcodes"
+	"github.com/blinkseq/djinn/fastq"
+
 	"github.com/shenwei356/bio/seq"
 	"github.com/shenwei356/bio/seqio/fastx"
-	"github.com/shenwei356/xopen"
 )
 
 func StandardizeFq(fqs []string, prefix, bcmap string) error {
@@ -47,6 +48,7 @@ func StandardizeFq(fqs []string, prefix, bcmap string) error {
 	}
 
 	// ── open reader ───────────────────────────────────────────────────────────
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
 	for idx, i := range fqs { // iterate over files
 		// ---- FQ reader -------------------------
 		fqReader, err := fastx.NewReader(seq.DNA, i, "")
@@ -55,7 +57,7 @@ func StandardizeFq(fqs []string, prefix, bcmap string) error {
 		}
 
 		// ---- FQ writer -------------------------
-		outfq, err := xopen.Wopen(prefix + ".R" + strconv.Itoa(idx+1) + ".fq.gz")
+		outfq, err := fastq.OpenFqBgzfWriter(prefix+".R"+strconv.Itoa(idx+1)+".fq.gz", writeThread)
 		if err != nil {
 			return err
 		}
@@ -90,6 +92,7 @@ func StandardizeFq(fqs []string, prefix, bcmap string) error {
 // read ID, never re-derived itself.
 func StandardizeFrom10X(fqs []string, prefix, bcmap string) error {
 	invalid := barcodes.NewTenX().GetInvalid()
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
 
 	bclist, err := barcodes.LoadTenXFromFile(bcmap)
 	if err != nil {
@@ -102,7 +105,7 @@ func StandardizeFrom10X(fqs []string, prefix, bcmap string) error {
 	}
 	defer R1Reader.Close()
 
-	R1Writer, err := xopen.Wopen(prefix + ".R1.fq.gz")
+	R1Writer, err := fastq.OpenFqBgzfWriter(prefix+".R1.fq.gz", writeThread)
 	if err != nil {
 		return err
 	}
@@ -133,7 +136,7 @@ func StandardizeFrom10X(fqs []string, prefix, bcmap string) error {
 	}
 	defer R2Reader.Close()
 
-	R2Writer, err := xopen.Wopen(prefix + ".R2.fq.gz")
+	R2Writer, err := fastq.OpenFqBgzfWriter(prefix+".R2.fq.gz", writeThread)
 	if err != nil {
 		return err
 	}

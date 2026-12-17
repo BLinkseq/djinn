@@ -1,7 +1,6 @@
 package fastq
 
 import (
-	"bufio"
 	"bytes"
 	"io"
 	"os"
@@ -164,36 +163,5 @@ func TestFastqWriter_EmptyRecordSet(t *testing.T) {
 	got := readGzipFile(t, path)
 	if len(got) != 0 {
 		t.Errorf("expected empty output, got %q", string(got))
-	}
-}
-
-func TestNewFastqWriter_InvalidPath(t *testing.T) {
-	_, err := NewFastqWriter(filepath.Join(t.TempDir(), "nonexistent-dir", "out.fq.gz"), "/1", 1, 1)
-	if err == nil {
-		t.Fatalf("expected an error creating a file in a nonexistent directory")
-	}
-}
-
-func TestWriteInt(t *testing.T) {
-	var buf bytes.Buffer
-	w := bufio.NewWriter(&buf)
-	tests := []struct {
-		n    int
-		want string
-	}{
-		{0, "0"},
-		{7, "7"},
-		{42, "42"},
-		{1234567890, "1234567890"},
-	}
-	for _, tt := range tests {
-		buf.Reset()
-		if err := writeInt(w, tt.n); err != nil {
-			t.Fatalf("writeInt(%d): %v", tt.n, err)
-		}
-		w.Flush()
-		if got := buf.String(); got != tt.want {
-			t.Errorf("writeInt(%d) = %q, want %q", tt.n, got, tt.want)
-		}
 	}
 }

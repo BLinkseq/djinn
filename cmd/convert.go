@@ -136,7 +136,8 @@ var convertFqCmd = &cobra.Command{
 		} else {
 			mapfile, _ = cmd.Flags().GetString("10x")
 		}
-		threads, _ := cmd.Flags().GetInt("threads")
+		_threads, _ := cmd.Flags().GetInt("threads")
+		threads := safethreads(_threads)
 		runtime.GOMAXPROCS(safethreads(threads))
 
 		switch strings.ToLower(args[0]) {
