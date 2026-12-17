@@ -1,6 +1,11 @@
 ## New
-- `sam mv-bx` to move `BX:Z` barcodes to the end of the record 
-- `fq mv-bx` to move `BX:Z` barcodes to the end of the read header
- 
+- nothing
+
 ## Changed
-- commands that write new files where barcodes are modified (e.g., `convert`) put the `BX:Z` tag at the end (if applicable)
+The threading model for `djinn fq` has changed (improved). Any threads requested (threads-1) are now used for parallel BGZF fastq
+writes.
+- this enforces all FASTQ output to be BGZF compressed (at level 4)
+
+## Internal
+- `fastq.FastqWriter` now significantly simplified to take advantage of `xopen.Wopen()` for threaded writes and compression level control 
+- convenience function `fastq.OpenFqBgzfWriter` to have consistent (and less verbose) FASTQ file opening for writes

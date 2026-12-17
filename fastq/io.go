@@ -42,7 +42,7 @@ func NewFastqWriter(path string, readnum string, level, threads int) (*FastqWrit
 }
 
 func (fw *FastqWriter) Close() error {
-	if err := fw.Close(); err != nil {
+	if err := fw.writer.Close(); err != nil {
 		return err
 	}
 	return nil
