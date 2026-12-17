@@ -9,12 +9,15 @@ sidebar:
 Linked-read FASTQ files can take several forms. We **strongly** advocate for the [standard format](https://blinkseq.github.io/lastq/)
 and provide a converter for it, but Djinn can operate on haplotagging (v1), BLink-seq, stLFR, 10X, and TELL-seq data formats.
 
-```bash title="Typically djinn fq command"
+```bash title="Typical djinn fq command"
 djinn fq command <options> inputs...
 ```
 
- Many `djinn fq` commands have a required argument `PREFIX` that sets a prefix
- for writing new FASTQ files. Diagnostics may sometimes be written to stdout/stderr.
+Many `djinn fq` commands have a required argument `PREFIX` that sets a prefix
+for writing new FASTQ files. Diagnostics may sometimes be written to stdout/stderr.
+When a `djinn fq` command gives an option to specify threads (`-@`), threads are typically
+used for writing BGzipped FASTQ output to disk, as writing compressed data is usually the
+rate-limiting step of bioinformatics file processing.
 
 ## Barcode technologies
 Djinn auto-detects FASTQ format and barcode type, with expectations like those described

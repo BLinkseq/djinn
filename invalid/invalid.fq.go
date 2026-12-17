@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"io"
+	"runtime"
 	"slices"
 	"strconv"
 
@@ -16,6 +17,7 @@ import (
 
 func FilterInvalidFQ(fqs []string, prefix string, keepInvalid bool) error {
 	seq.ValidateSeq = false
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
 
 	// determine what kind of linked-read tech it is, once, from the first file
 	coreParser, bcFmt, err := fastq.CoreFqParser(fqs[0])
@@ -47,14 +49,14 @@ func FilterInvalidFQ(fqs []string, prefix string, keepInvalid bool) error {
 		}
 
 		// ---- FQ writer -------------------------
-		outfq, err := xopen.Wopen(prefix + ".R" + strconv.Itoa(idx+1) + ".fq.gz")
+		outfq, err := fastq.OpenFqBgzfWriter(prefix+".R"+strconv.Itoa(idx+1)+".fq.gz", writeThread)
 		if err != nil {
 			return err
 		}
 
 		var outfqInv *xopen.Writer
 		if keepInvalid {
-			outfqInv, err = xopen.Wopen(prefix + ".invalid.R" + strconv.Itoa(idx+1) + ".fq.gz")
+			outfqInv, err = fastq.OpenFqBgzfWriter(prefix+".invalid.R"+strconv.Itoa(idx+1)+".fq.gz", writeThread)
 			if err != nil {
 				return err
 			}
@@ -80,9 +82,13 @@ func FilterInvalidFQ(fqs []string, prefix string, keepInvalid bool) error {
 			writer(&core, outfq.Writer)
 		}
 		fqReader.Close()
-		outfq.Close()
+		if err := outfq.Close(); err != nil {
+			return err
+		}
 		if keepInvalid {
-			outfqInv.Close()
+			if err := outfqInv.Close(); err != nil {
+				return nil
+			}
 		}
 	}
 
@@ -91,6 +97,8 @@ func FilterInvalidFQ(fqs []string, prefix string, keepInvalid bool) error {
 
 func FilterInvalid10XFQ(fqs []string, prefix string, keepInvalid bool, bcmap string) error {
 	seq.ValidateSeq = false
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
+
 	bclist, err := fastq.Load10X(bcmap)
 	if err != nil {
 		return err
@@ -103,7 +111,7 @@ func FilterInvalid10XFQ(fqs []string, prefix string, keepInvalid bool, bcmap str
 	}
 	defer R1Reader.Close()
 
-	R1Writer, err := xopen.Wopen(prefix + ".R1.fq.gz")
+	R1Writer, err := fastq.OpenFqBgzfWriter(prefix+".R1.fq.gz", writeThread)
 	if err != nil {
 		return err
 	}
@@ -113,7 +121,7 @@ func FilterInvalid10XFQ(fqs []string, prefix string, keepInvalid bool, bcmap str
 	// as the non-10X path -- not mixed back into the main output.
 	var R1WriterInv *xopen.Writer
 	if keepInvalid {
-		R1WriterInv, err = xopen.Wopen(prefix + ".invalid.R1.fq.gz")
+		R1WriterInv, err = fastq.OpenFqBgzfWriter(prefix+".invalid.R1.fq.gz", writeThread)
 		if err != nil {
 			return err
 		}
@@ -146,7 +154,7 @@ func FilterInvalid10XFQ(fqs []string, prefix string, keepInvalid bool, bcmap str
 		}
 		defer R2Reader.Close()
 
-		R2Writer, err := xopen.Wopen(prefix + ".R2.fq.gz")
+		R2Writer, err := fastq.OpenFqBgzfWriter(prefix+".R2.fq.gz", writeThread)
 		if err != nil {
 			return err
 		}
@@ -154,7 +162,7 @@ func FilterInvalid10XFQ(fqs []string, prefix string, keepInvalid bool, bcmap str
 
 		var R2WriterInv *xopen.Writer
 		if keepInvalid {
-			R2WriterInv, err = xopen.Wopen(prefix + ".invalid.R2.fq.gz")
+			R2WriterInv, err = fastq.OpenFqBgzfWriter(prefix+".invalid.R2.fq.gz", writeThread)
 			if err != nil {
 				return err
 			}

@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime"
 	"slices"
 	"sync"
 
@@ -541,8 +542,10 @@ func (h *fqMergeHeap) siftDown(i int) {
 // two (adding ".R2.fq.gz") for paired, per numMates. standardize controls
 // how an absent CASAVA marker is handled -- see writePairAsFastq.
 func mergeFqChunks(tmpFiles []string, outPrefix string, converter func(*fastq.CoreFq, *bufio.Writer), standardize bool, numMates int) (err error) {
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
 	readers := make([]*bufio.Reader, len(tmpFiles))
 	files := make([]*os.File, len(tmpFiles))
+
 	for i, path := range tmpFiles {
 		f, ferr := os.Open(path)
 		if ferr != nil {
@@ -564,7 +567,7 @@ func mergeFqChunks(tmpFiles []string, outPrefix string, converter func(*fastq.Co
 		if i == 1 {
 			suffix = ".R2.fq.gz"
 		}
-		o, oerr := xopen.Wopen(outPrefix + suffix)
+		o, oerr := fastq.OpenFqBgzfWriter(outPrefix+suffix, writeThread)
 		if oerr != nil {
 			return oerr
 		}
