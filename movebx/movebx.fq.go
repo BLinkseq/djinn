@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"io"
+	"runtime"
 	"strconv"
 
 	"github.com/blinkseq/djinn/fastq"
@@ -14,6 +15,7 @@ import (
 
 func MoveBxFq(fqs []string, prefix string) error {
 	var converter func(*fastq.CoreFq, *bufio.Writer)
+	writeThread := max(1, runtime.GOMAXPROCS(0)-1)
 
 	coreParser, fmtType, err := fastq.CoreFqParser(fqs[0])
 	if err != nil {
@@ -47,7 +49,11 @@ func MoveBxFq(fqs []string, prefix string) error {
 		}
 
 		// ---- FQ writer -------------------------
-		outfq, err := xopen.Wopen(prefix + ".R" + strconv.Itoa(idx+1) + ".fq.gz")
+		outfq, err := xopen.WopenWithOptions(prefix+".R"+strconv.Itoa(idx+1)+".fq.gz", xopen.WriterOptions{
+			Format:  xopen.FormatBGZF,
+			Level:   &fastq.BGZFlevel,
+			Threads: writeThread,
+		})
 		if err != nil {
 			return err
 		}
