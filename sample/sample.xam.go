@@ -3,13 +3,14 @@ package sample
 import (
 	"bufio"
 	"fmt"
-	"github.com/blinkseq/djinn/xam"
 	"io"
 	"math"
 	"math/rand"
 	"os"
 	"slices"
 	"time"
+
+	"github.com/blinkseq/djinn/xam"
 )
 
 func SampleXam(infile string, downsample float64, seed, threads int, invalid, asSam bool) error {

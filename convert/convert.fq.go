@@ -14,7 +14,6 @@ import (
 
 	"github.com/shenwei356/bio/seq"
 	"github.com/shenwei356/bio/seqio/fastx"
-	"github.com/shenwei356/xopen"
 )
 
 func ConvertFq(fqs []string, convTo, prefix, bcmap string) error {
@@ -77,11 +76,7 @@ func ConvertFq(fqs []string, convTo, prefix, bcmap string) error {
 		}
 
 		// ---- FQ writer -------------------------
-		outfq, err := xopen.WopenWithOptions(prefix+".R"+strconv.Itoa(idx+1)+".fq.gz", xopen.WriterOptions{
-			Format:  xopen.FormatBGZF,
-			Level:   &fastq.BGZFlevel,
-			Threads: writeThread,
-		})
+		outfq, err := fastq.OpenFqBgzfWriter(prefix+".R"+strconv.Itoa(idx+1)+".fq.gz", writeThread)
 
 		// iterate through records
 		for {
@@ -190,11 +185,7 @@ func ConvertFrom10X(fqs []string, convTo, prefix, bcmap string) error {
 	}
 	defer R1Reader.Close()
 
-	R1Writer, err := xopen.WopenWithOptions(prefix+".R1.fq.gz", xopen.WriterOptions{
-		Format:  xopen.FormatBGZF,
-		Level:   &fastq.BGZFlevel,
-		Threads: writeThread,
-	})
+	R1Writer, err := fastq.OpenFqBgzfWriter(prefix+".R1.fq.gz", writeThread)
 	if err != nil {
 		return err
 	}
@@ -225,11 +216,8 @@ func ConvertFrom10X(fqs []string, convTo, prefix, bcmap string) error {
 	}
 	defer R2Reader.Close()
 
-	R2Writer, err := xopen.WopenWithOptions(prefix+".R2.fq.gz", xopen.WriterOptions{
-		Format:  xopen.FormatBGZF,
-		Level:   &fastq.BGZFlevel,
-		Threads: writeThread,
-	})
+	R2Writer, err := fastq.OpenFqBgzfWriter(prefix+".R2.fq.gz", writeThread)
+
 	if err != nil {
 		return err
 	}

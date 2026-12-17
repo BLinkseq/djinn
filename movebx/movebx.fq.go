@@ -10,7 +10,6 @@ import (
 	"github.com/blinkseq/djinn/fastq"
 	"github.com/shenwei356/bio/seq"
 	"github.com/shenwei356/bio/seqio/fastx"
-	"github.com/shenwei356/xopen"
 )
 
 func MoveBxFq(fqs []string, prefix string) error {
@@ -49,11 +48,7 @@ func MoveBxFq(fqs []string, prefix string) error {
 		}
 
 		// ---- FQ writer -------------------------
-		outfq, err := xopen.WopenWithOptions(prefix+".R"+strconv.Itoa(idx+1)+".fq.gz", xopen.WriterOptions{
-			Format:  xopen.FormatBGZF,
-			Level:   &fastq.BGZFlevel,
-			Threads: writeThread,
-		})
+		outfq, err := fastq.OpenFqBgzfWriter(prefix+".R"+strconv.Itoa(idx+1)+".fq.gz", writeThread)
 		if err != nil {
 			return err
 		}
@@ -71,7 +66,9 @@ func MoveBxFq(fqs []string, prefix string) error {
 			converter(&core, outfq.Writer)
 		}
 		fqReader.Close()
-		outfq.Close()
+		if err := outfq.Close(); err != nil {
+			return err
+		}
 	}
 	return nil
 }

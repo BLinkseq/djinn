@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -46,13 +45,6 @@ func writeHapFastq(t *testing.T, path string, reads []hapRead) {
 	if err := os.WriteFile(path, []byte(sb.String()), 0o644); err != nil {
 		t.Fatal(err)
 	}
-}
-
-func padHapReads(reads []hapRead, total int) []hapRead {
-	for i := 0; len(reads) < total; i++ {
-		reads = append(reads, hapRead{bc: fmt.Sprintf("FILLER%04d", i), vx: 1})
-	}
-	return reads
 }
 
 func readGzFastqIDs(t *testing.T, path string) []string {
@@ -125,14 +117,6 @@ func writeSamFile(t *testing.T, path string, recs []samRec) {
 	}
 }
 
-func recNames(recs []*sam.Record) []string {
-	names := make([]string, len(recs))
-	for i, r := range recs {
-		names[i] = r.Name
-	}
-	return names
-}
-
 func parseSamText(t *testing.T, text string) []*sam.Record {
 	t.Helper()
 	r, err := sam.NewReader(strings.NewReader(text))
@@ -173,18 +157,4 @@ func captureStdout(t *testing.T, fn func() error) (string, error) {
 	os.Stdout = orig
 	out := <-outCh
 	return out, fnErr
-}
-
-func contains(ss []string, v string) bool {
-	for _, s := range ss {
-		if s == v {
-			return true
-		}
-	}
-	return false
-}
-
-func tempPath(t *testing.T, name string) string {
-	t.Helper()
-	return filepath.Join(t.TempDir(), name)
 }

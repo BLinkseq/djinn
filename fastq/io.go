@@ -12,6 +12,20 @@ type FastqWriter struct {
 	dir    string
 }
 
+// Opens a multithreaded BGZF writer via xopen, with a preset compression level (4).
+func OpenFqBgzfWriter(filename string, threads int) (*xopen.Writer, error) {
+	f, err := xopen.WopenWithOptions(filename, xopen.WriterOptions{
+		Format:  xopen.FormatBGZF,
+		Level:   &BGZFlevel,
+		Threads: threads,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return f, nil
+}
+
+// this is the wrapper for BAM-to-FQ writer
 func NewFastqWriter(path string, readnum string, level, threads int) (*FastqWriter, error) {
 	outfq, err := xopen.WopenWithOptions(path, xopen.WriterOptions{
 		Format:  xopen.FormatBGZF,
