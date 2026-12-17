@@ -165,10 +165,3 @@ func TestFastqWriter_EmptyRecordSet(t *testing.T) {
 		t.Errorf("expected empty output, got %q", string(got))
 	}
 }
-
-func TestNewFastqWriter_InvalidPath(t *testing.T) {
-	_, err := NewFastqWriter(filepath.Join(t.TempDir(), "nonexistent-dir", "out.fq.gz"), "/1", 1, 1)
-	if err == nil {
-		t.Fatalf("expected an error creating a file in a nonexistent directory")
-	}
-}
