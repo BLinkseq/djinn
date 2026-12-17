@@ -82,13 +82,16 @@ func FilterInvalidFQ(fqs []string, prefix string, keepInvalid bool) error {
 			writer(&core, outfq.Writer)
 		}
 		fqReader.Close()
-		if err := outfq.Close(); err != nil {
-			return err
-		}
+		oerr := outfq.Close()
+		var ierr error
 		if keepInvalid {
-			if err := outfqInv.Close(); err != nil {
-				return nil
-			}
+			ierr = outfqInv.Close()
+		}
+		if oerr != nil {
+			return oerr
+		}
+		if ierr != nil {
+			return ierr
 		}
 	}
 

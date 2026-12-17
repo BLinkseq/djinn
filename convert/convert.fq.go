@@ -77,7 +77,9 @@ func ConvertFq(fqs []string, convTo, prefix, bcmap string) error {
 
 		// ---- FQ writer -------------------------
 		outfq, err := fastq.OpenFqBgzfWriter(prefix+".R"+strconv.Itoa(idx+1)+".fq.gz", writeThread)
-
+		if err != nil {
+			return err
+		}
 		// iterate through records
 		for {
 			_rec, err := fqReader.Read()

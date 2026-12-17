@@ -350,13 +350,16 @@ func RemoveUnlinkedFQ(fqs []string, prefix string, keepSingle, barcodecount bool
 			}
 		}
 		fqReader.Close()
-		if err := outfq.Close(); err != nil {
-			return err
-		}
+		oerr := outfq.Close()
+		var serr error
 		if keepSingle {
-			if err := outfqSingle.Close(); err != nil {
-				return err
-			}
+			serr = outfqSingle.Close()
+		}
+		if oerr != nil {
+			return oerr
+		}
+		if serr != nil {
+			return serr
 		}
 	}
 

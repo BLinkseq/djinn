@@ -70,7 +70,7 @@ func (fw *FastqWriter) WriteRecord(name string, auxFields sam.AuxFields, seq []b
 		// no separators); the FASTQ header is text, so it needs the
 		// "TAG:TYPE:VALUE" rendering, not the packed bytes.
 		if _, err := fw.writer.WriteString(aux.String()); err != nil {
-			return nil
+			return err
 		}
 	}
 	if err := fw.writer.WriteByte('\n'); err != nil {
