@@ -92,7 +92,7 @@ func captureStdout(t *testing.T, fn func() error) (string, error) {
 func parseCounts(t *testing.T, out string) map[string]int {
 	t.Helper()
 	counts := make(map[string]int)
-	for _, line := range strings.Split(strings.TrimRight(out, "\n"), "\n") {
+	for line := range strings.SplitSeq(strings.TrimRight(out, "\n"), "\n") {
 		if line == "" {
 			continue
 		}

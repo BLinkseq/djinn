@@ -314,7 +314,7 @@ func TestMergeHeapRandomizedOrdering(t *testing.T) {
 	const n = 2000
 	h := &mergeHeap{}
 	var keys []string
-	for i := 0; i < n; i++ {
+	for i := range n {
 		bx := make([]byte, 8)
 		for j := range bx {
 			bx[j] = byte('A' + r.Intn(26))
@@ -324,7 +324,7 @@ func TestMergeHeapRandomizedOrdering(t *testing.T) {
 	}
 	sort.Strings(keys)
 
-	for i := 0; i < n; i++ {
+	for i := range n {
 		got := string(h.pop().key)
 		if got != keys[i] {
 			t.Fatalf("pop %d = %q, want %q", i, got, keys[i])

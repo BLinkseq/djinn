@@ -82,7 +82,7 @@ func TestStlfrExhaustion(t *testing.T) {
 
 	// advance to the end of the innermost "z" loop for x=1,y=1
 	var last Barcode
-	for i := 0; i < 1537; i++ {
+	for i := range 1537 {
 		bc, ok := s.Next()
 		if !ok {
 			t.Fatalf("sequence ended prematurely at i=%d", i)

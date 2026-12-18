@@ -97,9 +97,9 @@ func TestConvertXamHaplotagging(t *testing.T) {
 	}
 
 	bxOf := func(line string) string {
-		for _, field := range strings.Split(line, "\t") {
-			if strings.HasPrefix(field, "BX:Z:") {
-				return strings.TrimPrefix(field, "BX:Z:")
+		for field := range strings.SplitSeq(line, "\t") {
+			if after, ok := strings.CutPrefix(field, "BX:Z:"); ok {
+				return after
 			}
 		}
 		return ""

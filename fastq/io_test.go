@@ -136,7 +136,7 @@ func TestFastqWriter_MultipleRecords(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewFastqWriter: %v", err)
 	}
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if err := fw.WriteRecord("read", nil, []byte("AC"), []uint8{1, 1}); err != nil {
 			t.Fatalf("WriteRecord %d: %v", i, err)
 		}

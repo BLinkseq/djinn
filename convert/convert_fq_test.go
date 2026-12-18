@@ -58,8 +58,8 @@ func readGzFastqHeaders(t *testing.T, path string) []string {
 	s := bufio.NewScanner(gz)
 	for s.Scan() {
 		line := s.Text()
-		if strings.HasPrefix(line, "@") {
-			headers = append(headers, strings.TrimPrefix(line, "@"))
+		if after, ok := strings.CutPrefix(line, "@"); ok {
+			headers = append(headers, after)
 			for range 3 {
 				s.Scan()
 			}

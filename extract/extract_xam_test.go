@@ -113,7 +113,7 @@ func TestExtractNoBarcodes(t *testing.T) {
 
 func splitNonEmpty(s string) []string {
 	var out []string
-	for _, l := range strings.Split(s, "\n") {
+	for l := range strings.SplitSeq(s, "\n") {
 		if l != "" {
 			out = append(out, l)
 		}

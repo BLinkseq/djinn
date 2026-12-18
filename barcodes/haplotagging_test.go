@@ -48,7 +48,7 @@ func TestHaplotaggingRollover(t *testing.T) {
 
 	// advance through all 96 D values for A01C01B01
 	var last [12]byte
-	for i := 0; i < 96; i++ {
+	for i := range 96 {
 		bc, ok := h.Next()
 		if !ok {
 			t.Fatalf("sequence ended prematurely at i=%d", i)

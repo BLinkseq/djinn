@@ -79,15 +79,15 @@ func run(t *testing.T, path string, distance int) (barcodes []string, summary st
 		out, runErr = capture(t, &os.Stdout, func() error { return DeconvolveXam(path, distance, true, 2) })
 		return runErr
 	})
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		if line == "" || strings.HasPrefix(line, "@") {
 			continue
 		}
 		f := strings.Split(line, "\t")
 		bx := "-"
 		for _, tag := range f[11:] {
-			if strings.HasPrefix(tag, "BX:Z:") {
-				bx = strings.TrimPrefix(tag, "BX:Z:")
+			if after, ok := strings.CutPrefix(tag, "BX:Z:"); ok {
+				bx = after
 			}
 		}
 		barcodes = append(barcodes, f[0]+"="+bx)

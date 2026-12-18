@@ -82,7 +82,7 @@ func readLines(t *testing.T, path string) []string {
 		t.Fatal(err)
 	}
 	var out []string
-	for _, l := range strings.Split(strings.TrimRight(string(data), "\n"), "\n") {
+	for l := range strings.SplitSeq(strings.TrimRight(string(data), "\n"), "\n") {
 		if l != "" {
 			out = append(out, l)
 		}
