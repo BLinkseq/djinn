@@ -45,4 +45,3 @@ Djinn converts between linked-read data formats. You can convert between formats
 NCBI strips out sequence headers from FASTQ submissions, so it would be best to convert your linked-read
 FASTQ data into an unaligned BAM file, with the linked-read barcode stored in the `BX` tag.
 Djinn provides a convenience function to convert to (or from) this format, although you can just use `samtools import` too.
-
