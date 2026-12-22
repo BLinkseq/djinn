@@ -107,13 +107,13 @@ jobs:
         run: djinn sam sample -d 2 test/test.bam | samtools head -n 5
       - name: sam extract
         if: success() || failure()
-        run: djinn sam extract test/test.bam | samtools head -n 5
+        run: djinn sam extract test/test.bam | head -5
       - name: sam count
         if: success() || failure()
-        run: djinn sam count test/test.bam | samtools head -n 5
+        run: djinn sam count test/test.bam | head -5
       - name: sam count as table
         if: success() || failure()
-        run: djinn sam count -t test/test.bam | samtools head -n 5
+        run: djinn sam count -t test/test.bam | head -5
       - name: sam sort
         if: success() || failure()
         run: djinn sam sort test/test.bam | samtools head -n 5

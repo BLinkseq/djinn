@@ -41,10 +41,7 @@ func writeHapFastq(t *testing.T, path string, reads []hapRead) {
 		if id == "" {
 			id = fmt.Sprintf("read%d", i)
 		}
-		sb.WriteString("@")
-		sb.WriteString(desc.String())
-		sb.WriteByte('\n')
-		sb.WriteString(id)
+		sb.WriteString("@" + id + desc.String() + "\n")
 		sb.WriteString(seq)
 		sb.WriteString("\n+\n")
 		sb.WriteString(qual)
