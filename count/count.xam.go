@@ -9,6 +9,8 @@ import (
 	"github.com/blinkseq/djinn/xam"
 )
 
+// TODO MUST NOT DOUBLE-Count
+// DO FW/RV, DUPLICATE, and SUPPLEMENTARY CHECK
 func CountXam(infile string, invalid bool, threads int) error {
 	infile, err := xam.FileOrStdin(infile)
 	if err != nil {

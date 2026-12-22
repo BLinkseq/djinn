@@ -57,7 +57,7 @@ export default defineConfig({
         codeblocks(),
         starlightUiTweaks({
           navbarLinks: [
-           { label : 'Version: 3.1', href: "javascript:void(0);"},
+           { label : 'Version: 3.2', href: "javascript:void(0);"},
            { label: "BLink-seq", href: "https://blinkseq.github.io"},
         ],
       }),
