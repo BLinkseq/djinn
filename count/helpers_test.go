@@ -8,8 +8,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/biogo/hts/sam"
 )
 
 // hapRead describes one synthetic haplotagging-format FASTQ record.
@@ -43,8 +41,14 @@ func writeHapFastq(t *testing.T, path string, reads []hapRead) {
 		if id == "" {
 			id = fmt.Sprintf("read%d", i)
 		}
-		sb.WriteString("@" + id + desc.String() + "\n")
-		sb.WriteString(seq + "\n+\n" + qual + "\n")
+		sb.WriteString("@")
+		sb.WriteString(desc.String())
+		sb.WriteByte('\n')
+		sb.WriteString(id)
+		sb.WriteString(seq)
+		sb.WriteString("\n+\n")
+		sb.WriteString(qual)
+		sb.WriteByte('\n')
 	}
 	if err := os.WriteFile(path, []byte(sb.String()), 0o644); err != nil {
 		t.Fatal(err)
@@ -137,33 +141,6 @@ func writeSamFile(t *testing.T, path string, recs []samRec) {
 	if err := os.WriteFile(path, []byte(sb.String()), 0o644); err != nil {
 		t.Fatal(err)
 	}
-}
-
-// readAllSamRecords opens and fully reads a SAM/BAM file, returning all
-// records. Used to verify writer output.
-func readAllSamRecords(t *testing.T, path string) []*sam.Record {
-	t.Helper()
-	fh, err := os.Open(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer fh.Close()
-	r, err := sam.NewReader(fh)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var out []*sam.Record
-	for {
-		rec, err := r.Read()
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			t.Fatal(err)
-		}
-		out = append(out, rec)
-	}
-	return out
 }
 
 // tempPath returns a path inside t.TempDir() with the given filename.

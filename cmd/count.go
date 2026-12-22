@@ -36,6 +36,9 @@ var countXamCmd = &cobra.Command{
 		threads, _ := cmd.Flags().GetInt("threads")
 		runtime.GOMAXPROCS(safethreads(threads))
 
+		if table, _ := cmd.Flags().GetBool("table"); table {
+			return count.CountXamTable(args[0], invalid, threads)
+		}
 		return count.CountXam(args[0], invalid, threads)
 	},
 }
@@ -97,6 +100,7 @@ func init() {
 
 	//---Command line arguments-------------
 	countXamCmd.Flags().BoolP("invalid", "i", false, "Include invalid barcodes")
+	countXamCmd.Flags().BoolP("table", "t", false, "Output table of barcodes per contig")
 	countXamCmd.Flags().IntP("threads", "@", 2, "Threads to use")
 
 	countFqCmd.Flags().String("10x", "", "Input is 10X format")

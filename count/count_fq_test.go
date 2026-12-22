@@ -134,7 +134,13 @@ func writeTenXFastq(t *testing.T, path string, ids []string, barcode string) {
 	var sb strings.Builder
 	for _, id := range ids {
 		seq := barcode + "ACGTACGTAC"
-		sb.WriteString("@" + id + "\n" + seq + "\n+\n" + strings.Repeat("I", len(seq)) + "\n")
+		sb.WriteString("@")
+		sb.WriteString(id)
+		sb.WriteByte('\n')
+		sb.WriteString(seq)
+		sb.WriteString("\n+\n")
+		sb.WriteString(strings.Repeat("I", len(seq)))
+		sb.WriteByte('\n')
 	}
 	if err := os.WriteFile(path, []byte(sb.String()), 0o644); err != nil {
 		t.Fatal(err)
