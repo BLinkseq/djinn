@@ -27,6 +27,9 @@ func CountXam(infile string, invalid bool, threads int) error {
 
 	// ── loop record channel ──────────────────────────────────────────────
 	for rec := range recChan {
+		if !xam.KeepRecord(rec) {
+			continue
+		}
 		bxVal, vxVal := xam.FindBarcode(rec)
 		if bxVal == "" {
 			continue

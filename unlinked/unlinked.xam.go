@@ -2,10 +2,11 @@ package unlinked
 
 import (
 	"bufio"
-	"github.com/blinkseq/djinn/xam"
 	"io"
 	"os"
 	"strconv"
+
+	"github.com/blinkseq/djinn/xam"
 
 	"github.com/biogo/hts/sam"
 )
@@ -17,6 +18,9 @@ func getCount(infile string, threads int) map[string]int {
 
 	// ── loop record channel ──────────────────────────────────────────────
 	for rec := range recChan {
+		if !xam.KeepRecord(rec) {
+			continue
+		}
 		bxVal, vxVal := xam.FindBarcode(rec)
 		if bxVal != "" && vxVal {
 			set[bxVal]++

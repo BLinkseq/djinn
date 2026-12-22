@@ -13,6 +13,22 @@ var VxTag = sam.Tag{'V', 'X'}
 // BX sam tag
 var BxTag = sam.Tag{'B', 'X'}
 
+// Check a sam.Record and return true only if it's a mapped primary
+// read and not paired-reverse. In other words:
+//
+// - not unmapped, not secondary, not supplementary, not a duplicate
+//
+// - either forward (any) or unpaired-revese
+func KeepRecord(r *sam.Record) bool {
+	f := r.Flags
+
+	const exclude = sam.Unmapped | sam.Secondary | sam.Supplementary | sam.Duplicate
+	const pairedReverse = sam.Paired | sam.Reverse
+
+	// Reject only reads that are both paired and reverse.
+	return f&exclude == 0 && f&pairedReverse != pairedReverse
+}
+
 // Returns a true if a barcode is valid (i.e. not invalid) in either
 // haplotagging, tellseq, or stlfr formats. Only the portion before an
 // optional "-"+suffix (see hasHyphenSuffix in parsers.go) is checked --
