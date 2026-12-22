@@ -94,6 +94,7 @@ type samRec struct {
 	name string
 	bx   string
 	vx   int
+	flag int // SAM flag; 0 is a mapped, forward, unpaired read
 }
 
 func writeSamFile(t *testing.T, path string, recs []samRec) {
@@ -110,7 +111,7 @@ func writeSamFile(t *testing.T, path string, recs []samRec) {
 		if r.vx >= 0 {
 			fmt.Fprintf(&tags, "\tVX:i:%d", r.vx)
 		}
-		sb.WriteString(fmt.Sprintf("%s\t4\t*\t0\t0\t*\t*\t0\t0\tACGTACGTAC\tIIIIIIIIII%s\n", r.name, tags.String()))
+		sb.WriteString(fmt.Sprintf("%s\t%d\tchr1\t1\t60\t10M\t*\t0\t0\tACGTACGTAC\tIIIIIIIIII%s\n", r.name, r.flag, tags.String()))
 	}
 	if err := os.WriteFile(path, []byte(sb.String()), 0o644); err != nil {
 		t.Fatal(err)

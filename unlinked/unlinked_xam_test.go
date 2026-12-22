@@ -28,6 +28,25 @@ func TestGetCount_Basic(t *testing.T) {
 	}
 }
 
+// Reads that KeepRecord rejects do not count toward a barcode.
+func TestGetCount_SkipsExcludedReads(t *testing.T) {
+	in := tempPath(t, "in.sam")
+	writeSamFile(t, in, []samRec{
+		{name: "fwd", bx: "AAAA", vx: -1},
+		{name: "unpairedRev", bx: "AAAA", vx: -1, flag: 16},
+		{name: "pairedFwd", bx: "AAAA", vx: -1, flag: 1},
+		{name: "pairedRev", bx: "AAAA", vx: -1, flag: 1 | 16},
+		{name: "unmapped", bx: "AAAA", vx: -1, flag: 4},
+		{name: "secondary", bx: "AAAA", vx: -1, flag: 256},
+		{name: "duplicate", bx: "AAAA", vx: -1, flag: 1024},
+		{name: "supplementary", bx: "AAAA", vx: -1, flag: 2048},
+	})
+
+	if got := getCount(in, 1)["AAAA"]; got != 3 {
+		t.Errorf("AAAA count = %d, want 3", got)
+	}
+}
+
 func TestRemoveUnlinkedXam_SplitsSingletonsAndNot(t *testing.T) {
 	in := tempPath(t, "in.sam")
 	writeSamFile(t, in, []samRec{
@@ -93,9 +112,9 @@ func TestRemoveUnlinkedXam_StdinSpool(t *testing.T) {
 	// before reading it twice (once for counts, once for filtering).
 	var samText strings.Builder
 	samText.WriteString("@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:chr1\tLN:1000\n")
-	samText.WriteString("a1\t4\t*\t0\t0\t*\t*\t0\t0\tACGTACGTAC\tIIIIIIIIII\tBX:Z:AAAA\n")
-	samText.WriteString("a2\t4\t*\t0\t0\t*\t*\t0\t0\tACGTACGTAC\tIIIIIIIIII\tBX:Z:AAAA\n")
-	samText.WriteString("c1\t4\t*\t0\t0\t*\t*\t0\t0\tACGTACGTAC\tIIIIIIIIII\tBX:Z:CCCC\n")
+	samText.WriteString("a1\t0\tchr1\t1\t60\t10M\t*\t0\t0\tACGTACGTAC\tIIIIIIIIII\tBX:Z:AAAA\n")
+	samText.WriteString("a2\t0\tchr1\t1\t60\t10M\t*\t0\t0\tACGTACGTAC\tIIIIIIIIII\tBX:Z:AAAA\n")
+	samText.WriteString("c1\t0\tchr1\t1\t60\t10M\t*\t0\t0\tACGTACGTAC\tIIIIIIIIII\tBX:Z:CCCC\n")
 
 	origStdin := os.Stdin
 	r, w, err := os.Pipe()
