@@ -1,8 +1,6 @@
 package deconvolve
 
 import (
-	"container/heap"
-
 	"github.com/blinkseq/djinn/xam"
 
 	"github.com/biogo/hts/sam"
@@ -166,7 +164,7 @@ func (s *Splitter) advance(bx string, rec *sam.Record) int {
 	if s.onClose != nil && s.distance > 0 {
 		// The barcode's latest read now ends somewhere new, so add a fresh line to the deadline list.
 		// (The barcode's older line is left behind as a stale entry; see deadlines.go.)
-		heap.Push(&s.deadlines, evictEntry{end: st.lastEnd, bx: bx})
+		s.deadlines.push(evictEntry{end: st.lastEnd, bx: bx})
 	}
 	return st.suffix
 }
@@ -199,7 +197,7 @@ func (s *Splitter) closeOverdue(pos int) {
 	}
 	// Only look at the front of the deadline list: it holds the barcode closest to being overdue.
 	for s.distance > 0 && len(s.deadlines) > 0 && s.deadlines[0].end+s.distance < pos {
-		entry := heap.Pop(&s.deadlines).(evictEntry) // take the front entry off the list
+		entry := s.deadlines.pop() // take the front entry off the list
 		st := s.states[entry.bx]
 
 		// Is this entry stale? The barcode may be gone already, or it may have received a newer read

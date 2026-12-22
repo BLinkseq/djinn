@@ -15,10 +15,9 @@ package deconvolve
 // are either, because the list is ordered, so we stop looking immediately.
 //
 // A "heap" is the standard tool for such a list: it always hands back the smallest item
-// first, and adding or removing an item is quick (it does not re-sort everything). Go's
-// container/heap does the work, as long as we teach it five small things about our list:
-// how long it is, which of two entries comes first, how to swap two entries, and how to add
-// and remove the last one.
+// first, and adding or removing an item is quick (it does not re-sort everything). It is written
+// out here instead of using container/heap, which allocates on every push and pop because each
+// entry has to be boxed in an interface.
 //
 // One subtlety: when a barcode gets another read, its position in the list should change, but
 // a heap cannot cheaply edit an item in the middle. So we do not edit: we add a new entry
@@ -37,8 +36,6 @@ type evictEntry struct {
 // smallest `end` (the one furthest left) is always first.
 type evictHeap []evictEntry
 
-func (h evictHeap) Len() int { return len(h) } // how many entries there are
-
 // Less says which of two entries goes first: the one whose read ended further left. If they
 // tie, the barcode name breaks the tie, so the order is always predictable.
 func (h evictHeap) Less(i, j int) bool {
@@ -47,13 +44,42 @@ func (h evictHeap) Less(i, j int) bool {
 
 func (h evictHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] } // exchange two entries' places
 
-// Push and Pop are called by container/heap, not by us directly: heap.Push(&h, x) puts x at
-// the end and then shuffles it up into its right place, and heap.Pop(&h) moves the first entry
-// to the end, re-orders the rest, and then calls Pop to cut the last one off and return it.
-func (h *evictHeap) Push(x any) { *h = append(*h, x.(evictEntry)) }
-func (h *evictHeap) Pop() any {
-	old := *h
-	last := old[len(old)-1]
-	*h = old[:len(old)-1]
-	return last
+// push puts e at the end, then moves it up until its parent goes before it.
+func (h *evictHeap) push(e evictEntry) {
+	*h = append(*h, e)
+	s := *h
+	for i := len(s) - 1; i > 0; {
+		parent := (i - 1) / 2
+		if !s.Less(i, parent) {
+			break
+		}
+		s.Swap(i, parent)
+		i = parent
+	}
+}
+
+// pop removes and returns the first entry. The last entry takes its place and moves down until
+// both of its children go after it. The list must not be empty.
+func (h *evictHeap) pop() evictEntry {
+	s := *h
+	n := len(s) - 1
+	top := s[0]
+	s[0] = s[n]
+	s = s[:n]
+	for i := 0; ; {
+		child := 2*i + 1
+		if child >= n {
+			break
+		}
+		if child+1 < n && s.Less(child+1, child) {
+			child++
+		}
+		if !s.Less(child, i) {
+			break
+		}
+		s.Swap(i, child)
+		i = child
+	}
+	*h = s
+	return top
 }

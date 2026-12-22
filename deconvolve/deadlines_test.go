@@ -1,7 +1,6 @@
 package deconvolve
 
 import (
-	"container/heap"
 	"fmt"
 	"strings"
 	"testing"
@@ -11,11 +10,11 @@ import (
 func TestEvictHeapOrder(t *testing.T) {
 	var h evictHeap
 	for _, e := range []evictEntry{{50, "b"}, {10, "z"}, {30, "a"}, {10, "a"}, {50, "a"}, {20, "m"}} {
-		heap.Push(&h, e)
+		h.push(e)
 	}
 	var got []string
-	for h.Len() > 0 {
-		e := heap.Pop(&h).(evictEntry)
+	for len(h) > 0 {
+		e := h.pop()
 		got = append(got, fmt.Sprintf("%d%s", e.end, e.bx))
 	}
 	if want := "10a 10z 20m 30a 50a 50b"; strings.Join(got, " ") != want {
