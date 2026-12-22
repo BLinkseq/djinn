@@ -1,11 +1,9 @@
 ## New
-- nothing
+- `djinn sam count` has a new toggle `-t`/`--table` that will output barcode counts _per contig_
 
-## Changed
-The threading model for `djinn fq` has changed (improved). Any threads requested (threads-1) are now used for parallel BGZF fastq
-writes.
-- this enforces all FASTQ output to be BGZF compressed (at level 4)
+## Fixes
+- Some 10X paths in `djinn fq` weren't outputting files, and they are now
+- 10X loops occassionally de-synced R1s and R2s when R1 was invalid
 
 ## Internal
-- `fastq.FastqWriter` now significantly simplified to take advantage of `xopen.Wopen()` for threaded writes and compression level control 
-- convenience function `fastq.OpenFqBgzfWriter` to have consistent (and less verbose) FASTQ file opening for writes
+- small optimizations for various internal functions that run thousands of times to reduce allocations
