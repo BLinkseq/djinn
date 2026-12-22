@@ -371,9 +371,8 @@ func fqsortAndSpill(chunk []fqPair, tmpDir string) (string, error) {
 // ── binary spill format ─────────────────────────────────────────────────────
 
 func writeBytes(w *bufio.Writer, b []byte) error {
-	var lenBuf [4]byte
-	binary.LittleEndian.PutUint32(lenBuf[:], uint32(len(b)))
-	if _, err := w.Write(lenBuf[:]); err != nil {
+	// Appending into the writer's own buffer avoids an allocation per field.
+	if _, err := w.Write(binary.LittleEndian.AppendUint32(w.AvailableBuffer(), uint32(len(b)))); err != nil {
 		return err
 	}
 	if len(b) > 0 {
@@ -385,11 +384,17 @@ func writeBytes(w *bufio.Writer, b []byte) error {
 }
 
 func readBytes(r *bufio.Reader) ([]byte, error) {
-	var lenBuf [4]byte
-	if _, err := io.ReadFull(r, lenBuf[:]); err != nil {
+	// Peek reads the length in place, without the allocation io.ReadFull would cost.
+	lenBuf, err := r.Peek(4)
+	if err != nil {
+		// A partial length means a truncated file, not a clean end of stream.
+		if err == io.EOF && len(lenBuf) > 0 {
+			err = io.ErrUnexpectedEOF
+		}
 		return nil, err
 	}
-	n := binary.LittleEndian.Uint32(lenBuf[:])
+	n := binary.LittleEndian.Uint32(lenBuf)
+	r.Discard(4) // cannot fail after a successful Peek
 	if n == 0 {
 		return nil, nil
 	}

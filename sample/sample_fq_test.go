@@ -3,6 +3,7 @@ package sample
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -148,5 +149,31 @@ func TestSampleFq_FewerThan100Records(t *testing.T) {
 	err := SampleFq([]string{r1}, filepath.Join(dir, "out"), 1, 1, false)
 	if err != nil {
 		t.Fatalf("expected no error for a fastq file with fewer than 100 records, got %v", err)
+	}
+}
+
+// Paired 10X: the kept pair is written, and a read without a whitelisted barcode does not desync R2.
+func TestSampleFq10x_Paired(t *testing.T) {
+	bc := "ACGTACGTACGTACGT"
+	dir := t.TempDir()
+	r1, r2, wl := dir+"/r1.fq", dir+"/r2.fq", dir+"/wl.txt"
+	for path, data := range map[string]string{
+		r1: "@a\nTTTTTTTTTTTTTTTTACGT\n+\nIIIIIIIIIIIIIIIIIIII\n@b\n" + bc + "ACGT\n+\nIIIIIIIIIIIIIIIIIIII\n",
+		r2: "@a\nACGT\n+\nIIII\n@b\nACGT\n+\nIIII\n",
+		wl: bc + "\n",
+	} {
+		if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out := dir + "/out"
+	if err := SampleFq10x([]string{r1, r2}, out, wl, 1, 1); err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range []string{".R1.fq.gz", ".R2.fq.gz"} {
+		ids := readGzFastqIDs(t, out+file)
+		if len(ids) != 1 || !strings.HasPrefix(ids[0], "b") {
+			t.Errorf("%s: got %v, want one record \"b\"", file, ids)
+		}
 	}
 }

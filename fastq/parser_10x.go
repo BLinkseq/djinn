@@ -18,15 +18,14 @@ func isValidNuc(seq []byte) bool {
 // a CoreFq object where the barcode, if found, is removed removed and put into the Barcode field of the struct.
 func TenXR12Corefq(rec *fastx.Record, bc_map map[string]struct{}) (core CoreFq, ok bool) {
 	id, desc, casava := splitCASAVA(rec.ID, rec.Desc)
-	bc := rec.Seq.Seq[0:16]
+	// Barcode, Seq and Qual are views into the reader's buffer (no copies), valid until the next
+	// Read() like every other CoreFq. The capacity limit keeps an append to bc from overwriting Seq.
+	bc := rec.Seq.Seq[0:16:16]
 	if _, ok := bc_map[string(bc)]; ok {
-		bc = append([]byte(nil), rec.Seq.Seq[0:16]...)
-		rec.Seq.Seq = append([]byte(nil), rec.Seq.Seq[16:]...)
-		rec.Seq.Qual = append([]byte(nil), rec.Seq.Qual[16:]...)
 		return CoreFq{
 			ID:       id,
-			Seq:      rec.Seq.Seq,
-			Qual:     rec.Seq.Qual,
+			Seq:      rec.Seq.Seq[16:],
+			Qual:     rec.Seq.Qual[16:],
 			CASAVA:   casava,
 			Barcode:  bc,
 			Valid:    isValidNuc(bc),

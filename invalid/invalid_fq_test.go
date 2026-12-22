@@ -227,3 +227,24 @@ func TestFilterInvalid10XFQ_SingleEnd(t *testing.T) {
 		t.Errorf("expected bad1 in invalid output, got %v", invalidIDs)
 	}
 }
+
+// An invalid R1 must not leave its R2 mate unread.
+func TestFilterInvalid10XFQ_PairedInvalidFirstStaysInStep(t *testing.T) {
+	bc := "ACGTACGTACGTACGT"
+	r1, r2, wl := tempPath(t, "r1.fq"), tempPath(t, "r2.fq"), tempPath(t, "wl.txt")
+	writeTenXR1(t, r1, [][2]string{{"a", "TTTTTTTTTTTTTTTT"}, {"b", bc}})
+	writeTenXR2(t, r2, []string{"a", "b"})
+	if err := os.WriteFile(wl, []byte(bc+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out := tempPath(t, "out")
+	if err := FilterInvalid10XFQ([]string{r1, r2}, out, true, wl); err != nil {
+		t.Fatal(err)
+	}
+	for file, want := range map[string]string{".R1.fq.gz": "b", ".R2.fq.gz": "b", ".invalid.R1.fq.gz": "a", ".invalid.R2.fq.gz": "a"} {
+		ids := readGzFastqIDs(t, out+file)
+		if len(ids) != 1 || !strings.HasPrefix(ids[0], want) {
+			t.Errorf("%s: got %v, want one record %q", file, ids, want)
+		}
+	}
+}

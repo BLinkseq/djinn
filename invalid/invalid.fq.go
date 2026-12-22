@@ -185,12 +185,13 @@ func FilterInvalid10XFQ(fqs []string, prefix string, keepInvalid bool, bcmap str
 				var ok bool
 				r1core, ok = fastq.TenXR12Corefq(_r1, bclist)
 				if !ok || !r1core.Valid {
+					// No continue here: R2 still has to be read to stay in step with R1.
 					if keepInvalid {
 						r1core.ToTenX(R1WriterInv.Writer)
 					}
-					continue
+				} else {
+					r1core.ToTenX(R1Writer.Writer)
 				}
-				r1core.ToTenX(R1Writer.Writer)
 			default:
 				return r1err
 			}

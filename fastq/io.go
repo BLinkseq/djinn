@@ -69,7 +69,14 @@ func (fw *FastqWriter) WriteRecord(name string, auxFields sam.AuxFields, seq []b
 		// aux is the raw binary-encoded field (2-byte tag + type + value,
 		// no separators); the FASTQ header is text, so it needs the
 		// "TAG:TYPE:VALUE" rendering, not the packed bytes.
-		if _, err := fw.writer.WriteString(aux.String()); err != nil {
+		// Z (string) tags, BX among them, are written straight from their bytes: String() allocates.
+		if aux[2] == 'Z' {
+			fw.writer.Write(aux[:2])
+			fw.writer.WriteString(":Z:")
+			if _, err := fw.writer.Write(aux[3:]); err != nil { // bufio errors are sticky
+				return err
+			}
+		} else if _, err := fw.writer.WriteString(aux.String()); err != nil {
 			return err
 		}
 	}
@@ -84,10 +91,13 @@ func (fw *FastqWriter) WriteRecord(name string, auxFields sam.AuxFields, seq []b
 		return err
 	}
 
+	// Encode into the writer's free buffer space: much cheaper than a WriteByte per base.
+	buf := fw.writer.AvailableBuffer()
 	for _, q := range qual {
-		if err := fw.writer.WriteByte(q + 33); err != nil {
-			return err
-		}
+		buf = append(buf, q+33)
+	}
+	if _, err := fw.writer.Write(buf); err != nil {
+		return err
 	}
 	return fw.writer.WriteByte('\n')
 }

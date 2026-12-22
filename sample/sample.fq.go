@@ -225,24 +225,21 @@ func SampleFq10x(fqs []string, prefix string, bcMap string, downsample float64, 
 	}
 	bcToKeep := make(map[string]struct{}, nBcToKeep)
 
-	defer func() error {
-		bcFile, err := os.Create(prefix + ".bc")
-		if err != nil {
-			return err
-		}
-		bcWriter := bufio.NewWriter(bcFile)
-		for i := range nBcToKeep {
-			bcToKeep[keys[i]] = struct{}{}
-			bcWriter.WriteString(keys[i])
-			bcWriter.WriteByte('\n')
-		}
-		bcWriter.Flush()
-		err = bcFile.Close()
-		if err != nil {
-			return err
-		}
-		return nil
-	}()
+	// Must be filled before the reads are filtered below, not deferred to function exit.
+	bcFile, err := os.Create(prefix + ".bc")
+	if err != nil {
+		return err
+	}
+	bcWriter := bufio.NewWriter(bcFile)
+	for i := range nBcToKeep {
+		bcToKeep[keys[i]] = struct{}{}
+		bcWriter.WriteString(keys[i])
+		bcWriter.WriteByte('\n')
+	}
+	bcWriter.Flush()
+	if err := bcFile.Close(); err != nil {
+		return err
+	}
 
 	// ------ Process the R1 and (possibly) R2 together
 	R1Reader, err := fastx.NewReader(seq.DNA, fqs[0], "")
@@ -302,15 +299,16 @@ Loop:
 		case io.EOF:
 			break Loop // cannot process R2 without R1
 		case nil:
-			r1core, ok := fastq.TenXR12Corefq(_r1, bclist)
-			if !ok {
-				continue Loop
-			}
-			if _, ok := bcToKeep[string(r1core.Barcode)]; ok {
-				r1core.ToTenX(R1Writer.Writer)
-				writeRecord = true
-			} else {
-				writeRecord = false
+			// Assign to the outer r1core (the R2 ID check reads it), and always go on to
+			// read R2 so the two files stay in step.
+			var ok bool
+			r1core, ok = fastq.TenXR12Corefq(_r1, bclist)
+			writeRecord = false
+			if ok {
+				if _, keep := bcToKeep[string(r1core.Barcode)]; keep {
+					r1core.ToTenX(R1Writer.Writer)
+					writeRecord = true
+				}
 			}
 		default:
 			return r1err
