@@ -7,8 +7,8 @@ require (
 	github.com/ivanpirog/coloredcobra v1.0.1
 	github.com/klauspost/compress v1.21.0
 	github.com/klauspost/pgzip v1.3.1
-	github.com/shenwei356/bio v0.18.1
-	github.com/shenwei356/xopen v0.5.1
+	github.com/shenwei356/bio v0.18.3
+	github.com/shenwei356/xopen v0.5.2
 	github.com/spf13/cobra v1.10.2
 )
 
